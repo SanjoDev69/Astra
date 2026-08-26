@@ -6,7 +6,7 @@
 #include <sstream>
 #include <vector>
 
-void executeCommand(const std::vector<std::string>& parts);
+void executeCommand(std::vector<std::string>& parts);
 std::vector<std::string> parseCommand(const std::string& input);
 
 int main(){
@@ -20,14 +20,18 @@ int main(){
       break;
     }
     std::vector<std::string> parts = parseCommand(input);   
-    if (!parts.empty()){
-      executeCommand(parts);
-    }
-  }
+   if (!parts.empty()){
+      if (parts[0] == "cd"){
+        chdir(parts[1].c_str());
+      }
+      else{
+        executeCommand(parts);
+      }
+}  }
   return 0;
 }
 
-void executeCommand(const std::vector<std::string>& parts){
+void executeCommand(std::vector<std::string>& parts){
 
   pid_t pid = fork();
 
@@ -35,9 +39,9 @@ void executeCommand(const std::vector<std::string>& parts){
     perror("fork"); 
   else if (pid == 0) {
 
-    std::vector<const char*> args;
+    std::vector<char*> args;
     for (std::size_t i = 0 ; i<parts.size();i++){
-      args.push_back(parts[i].c_str());
+      args.push_back(parts[i].data());
     }
     args.push_back(nullptr);
     
@@ -60,7 +64,7 @@ void executeCommand(const std::vector<std::string>& parts){
 }
 
 std::vector<std::string> parseCommand(const std::string& input){
-   std::vector<std::string> parts;
+    std::vector<std::string> parts;
     std::string word;
 
     std::stringstream ss(input);
