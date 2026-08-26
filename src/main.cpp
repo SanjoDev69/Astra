@@ -22,7 +22,9 @@ int main(){
     std::vector<std::string> parts = parseCommand(input);   
    if (!parts.empty()){
       if (parts[0] == "cd"){
-        chdir(parts[1].c_str());
+        if (chdir(parts[1].c_str()) == -1){
+          perror("chdir");
+        }
       }
       else{
         executeCommand(parts);
